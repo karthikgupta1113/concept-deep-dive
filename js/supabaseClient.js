@@ -11,6 +11,9 @@
 
   function initClient() {
     const config = (typeof window !== 'undefined' && window.CDD_CONFIG) || {};
+    if (config.USE_MOCK === true) {
+      return null;
+    }
     const url = config.SUPABASE_URL || (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : '');
     const key = config.SUPABASE_ANON_KEY || (typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : '');
 

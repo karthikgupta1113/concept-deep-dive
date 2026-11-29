@@ -65,6 +65,8 @@
 
   /* ── User & Supabase Client Helpers ──────────────────────── */
   function getClient() {
+    const cfg = (typeof window !== 'undefined' && window.CDD_CONFIG) || (typeof global !== 'undefined' && global.CDD_CONFIG) || {};
+    if (cfg.USE_MOCK === true) return null;
     return global.supabaseClient ||
       (typeof window !== 'undefined' && window.supabaseClient) ||
       (typeof global.getSupabaseClient === 'function' ? global.getSupabaseClient() : null) ||

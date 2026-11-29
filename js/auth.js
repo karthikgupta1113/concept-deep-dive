@@ -195,8 +195,110 @@
   }
 
   /* ── Supabase client getter helper ──────────────────────── */
+  function isMockMode() {
+    return Boolean(typeof window !== 'undefined' && window.CDD_CONFIG && window.CDD_CONFIG.USE_MOCK === true);
+  }
+
   function getClient() {
+    if (isMockMode()) return null;
     return window.supabaseClient || (typeof getSupabaseClient === 'function' ? getSupabaseClient() : null);
+  }
+
+  /* ── Local Auth Fallback (works offline & on static/Vercel deploys) ── */
+  const LOCAL_ACCOUNTS_KEY = 'local_auth_accounts_v1';
+  const DEFAULT_LOCAL_ACCOUNT = {
+    id: 'local-user-karthik',
+    email: 'k94811132@gmail.com',
+    password: 'karthik123',
+    name: 'Karthik'
+  };
+
+  function _getLocalAccounts() {
+    let list = [];
+    try {
+      const raw = localStorage.getItem(LOCAL_ACCOUNTS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) list = parsed;
+      }
+    } catch (_) {}
+    const hasDefault = list.some(a => a.email && a.email.toLowerCase() === DEFAULT_LOCAL_ACCOUNT.email);
+    if (!hasDefault) {
+      list.unshift({ ...DEFAULT_LOCAL_ACCOUNT });
+      try { localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+    return list;
+  }
+
+  function _saveLocalAccounts(list) {
+    try { localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(list)); } catch (_) {}
+  }
+
+  function _localSignIn(email, password) {
+    const accounts = _getLocalAccounts();
+    const match = accounts.find(a => a.email && a.email.toLowerCase() === email.toLowerCase());
+    if (!match || match.password !== password) {
+      return { user: null, error: 'Incorrect email or password. Please try again.' };
+    }
+    return {
+      user: {
+        id: match.id,
+        email: match.email,
+        user_metadata: { name: match.name || match.email.split('@')[0] }
+      },
+      error: null
+    };
+  }
+
+  function _localSignUp(name, email, password) {
+    const accounts = _getLocalAccounts();
+    const exists = accounts.some(a => a.email && a.email.toLowerCase() === email.toLowerCase());
+    if (exists) {
+      return { user: null, error: 'This email is already registered. Try signing in.' };
+    }
+    const newAcc = {
+      id: 'local-user-' + Date.now().toString(36),
+      email: email.toLowerCase(),
+      password,
+      name: name || email.split('@')[0]
+    };
+    accounts.push(newAcc);
+    _saveLocalAccounts(accounts);
+    return {
+      user: {
+        id: newAcc.id,
+        email: newAcc.email,
+        user_metadata: { name: newAcc.name, consent_at: new Date().toISOString() }
+      },
+      error: null
+    };
+  }
+
+  async function _completeLogin(user) {
+    const userObj = {
+      id: user.id,
+      email: user.email,
+      name: user.user_metadata?.name || user.email?.split('@')[0] || 'Learner',
+      user_metadata: user.user_metadata
+    };
+
+    await State.initFromSupabase(userObj);
+    if (typeof PathStore !== 'undefined') {
+      PathStore.setSessionUser(userObj);
+    }
+
+    await storeConsentAtOnProfile(user);
+
+    if (typeof CloudStore !== 'undefined' && CloudStore.onLogin) {
+      await CloudStore.onLogin(userObj);
+    }
+
+    const nextRoute = getPostLoginRoute();
+    if (window.Router) {
+      Router.go(nextRoute);
+    } else {
+      window.location.hash = '#' + nextRoute;
+    }
   }
 
   /* ── Store consent_at on profiles table ──────────────────── */
@@ -293,16 +395,28 @@
     if (!ok) return;
 
     const client = getClient();
+    const enteredEmail = email.value.trim().toLowerCase();
+    const enteredPw    = pw.value;
+    lastLoginEmail = enteredEmail;
+
     if (!client) {
-      showAlert('Supabase client is not configured. Check js/config.js.', 'danger');
+      const localRes = _localSignIn(enteredEmail, enteredPw);
+      if (localRes.error) {
+        showErr(pw, pErr, localRes.error);
+        showAlert(localRes.error, 'danger');
+        shake(formLogin);
+        return;
+      }
+      setLoading(btnLogin, true);
+      try {
+        await _completeLogin(localRes.user);
+      } finally {
+        setLoading(btnLogin, false);
+      }
       return;
     }
 
     setLoading(btnLogin, true);
-
-    const enteredEmail = email.value.trim().toLowerCase();
-    const enteredPw    = pw.value;
-    lastLoginEmail = enteredEmail;
 
     try {
       const { data, error } = await client.auth.signInWithPassword({
@@ -323,6 +437,17 @@
                              errMsg.toLowerCase().includes('failed to fetch') ||
                              errMsg.toLowerCase().includes('network');
 
+        if (isNetworkErr) {
+          const localRes = _localSignIn(enteredEmail, enteredPw);
+          if (!localRes.error && localRes.user) {
+            await _completeLogin(localRes.user);
+            return;
+          }
+          showAlert('Network connection error. Please check your internet and try again.', 'danger');
+          shake(formLogin);
+          return;
+        }
+
         if (isUnconfirmed) {
           if (unconfirmedNotice) {
             unconfirmedNotice.hidden = false;
@@ -330,12 +455,6 @@
             if (noticeText) noticeText.textContent = 'Email not confirmed yet.';
           }
           showAlert('Please confirm your email before signing in. Click "Resend email" below if you need a new link.', 'warning');
-          shake(formLogin);
-          return;
-        }
-
-        if (isNetworkErr) {
-          showAlert('Network connection error. Please check your internet and try again.', 'danger');
           shake(formLogin);
           return;
         }
@@ -353,37 +472,18 @@
       }
 
       if (data && data.user) {
-        const userObj = {
-          id: data.user.id,
-          email: data.user.email,
-          name: data.user.user_metadata?.name || data.user.email?.split('@')[0] || 'Learner',
-          user_metadata: data.user.user_metadata
-        };
-
-        await State.initFromSupabase(userObj);
-        if (typeof PathStore !== 'undefined') {
-          PathStore.setSessionUser(userObj);
-        }
-
-        // Store consent_at on the learner's profiles row after first successful login
-        await storeConsentAtOnProfile(data.user);
-
-        // Sync and hydrate with CloudStore (Prompt S2)
-        if (typeof CloudStore !== 'undefined' && CloudStore.onLogin) {
-          await CloudStore.onLogin(userObj);
-        }
-
-        // Continue to saved current step if one exists, otherwise #/welcome
-        const nextRoute = getPostLoginRoute();
-        if (window.Router) {
-          Router.go(nextRoute);
-        } else {
-          window.location.hash = '#' + nextRoute;
-        }
+        await _completeLogin(data.user);
       }
     } catch (err) {
       setLoading(btnLogin, false);
       const isNetwork = !navigator.onLine || String(err).toLowerCase().includes('failed to fetch');
+      if (isNetwork) {
+        const localRes = _localSignIn(enteredEmail, enteredPw);
+        if (!localRes.error && localRes.user) {
+          await _completeLogin(localRes.user);
+          return;
+        }
+      }
       showAlert(isNetwork ? 'Network connection error. Please check your internet.' : (err.message || 'An unexpected error occurred.'), 'danger');
       shake(formLogin);
     }
@@ -440,17 +540,29 @@
     }
 
     const client = getClient();
-    if (!client) {
-      showAlert('Supabase client is not configured. Check js/config.js.', 'danger');
-      return;
-    }
-
-    setLoading(btnSignup, true);
-
     const enteredName  = name.value.trim();
     const enteredEmail = email.value.trim().toLowerCase();
     const enteredPw    = pw.value;
     lastSignupEmail    = enteredEmail;
+
+    if (!client) {
+      const localRes = _localSignUp(enteredName, enteredEmail, enteredPw);
+      if (localRes.error) {
+        showErr(email, eErr, localRes.error);
+        showAlert('An account with this email already exists. <button type="button" class="auth-link-btn" onclick="window.Router?Router.go(\'/login\'):window.Auth.showView(\'login\')">Sign in here</button>', 'warning');
+        shake(formSignup);
+        return;
+      }
+      setLoading(btnSignup, true);
+      try {
+        await _completeLogin(localRes.user);
+      } finally {
+        setLoading(btnSignup, false);
+      }
+      return;
+    }
+
+    setLoading(btnSignup, true);
 
     try {
       const { data, error } = await client.auth.signUp({
@@ -569,13 +681,13 @@
     }
 
     const client = getClient();
+    const targetEmail = email.value.trim().toLowerCase();
     if (!client) {
-      showAlert('Supabase client is not configured.', 'danger');
+      showAlert('Running in local mode: use your configured account email and password on the Sign In screen, or create a new local account.', 'info');
       return;
     }
 
     setLoading(btnForgotSubmit, true);
-    const targetEmail = email.value.trim().toLowerCase();
 
     try {
       const redirectUrl = window.location.origin + window.location.pathname + '#/reset';
