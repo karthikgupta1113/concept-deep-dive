@@ -11,6 +11,11 @@
 
 **Live website:** [concept-deep-dive.vercel.app](https://concept-deep-dive.vercel.app)
 
+Currently, only one demo user account has been created for testing purposes. The Supabase database and user-specific data storage are not yet configured. Database integration and support for multiple users are planned for future updates.
+to sign-in use
+GMAIL    : k94811132@gmail.com
+PASSWORD : karthik123
+
 Concept Deep-Dive is an AI tutor for Trees and Binary Search Trees (BSTs). It shows **one step at a time**, builds a personal learning path from the student's level, and adapts **what** it teaches (from quiz results) and **how** it teaches (from the student's behaviour and quick check-ins). Rules make the decisions, so they can be explained. Google Gemini only writes the words. The app never labels or diagnoses students.
 
 Trees and BSTs are the first topic on the platform. More topics are planned (see [More Topics Coming](#more-topics-coming)).
@@ -154,15 +159,6 @@ node test_ai_refactor.js
 - Database-backed privacy controls and multi-user data management are planned for a future update.
 - Students are never shown emotional or diagnostic labels.
 
-## Screenshots
-
-| Login | Learning step |
-|---|---|
-| ![Login](docs/screenshots/login.png) | ![Step page](docs/screenshots/step.png) |
-
-| Journey page | Demo mode |
-|---|---|
-| ![Journey](docs/screenshots/journey.png) | ![Demo mode](docs/screenshots/demo.png) |
 
 ## More Topics Coming
 
@@ -200,7 +196,15 @@ The thresholds are reasonable starting values and have not been validated with a
 
 ## Team
 
-Built by [team names] for the Tinkering Lab. Lead and integration: Karthik Gupta.
+Built by team of 5 members:
+- [ ] K.Divya
+- [ ] K.Jahnavi
+- [ ] Karthik Gupta
+- [ ] N.Hemanth
+- [ ] K.Sireesha Reddy
+for the Tinkering Lab.
+
+Lead and integration: Karthik Gupta.
 
 ## License
 
