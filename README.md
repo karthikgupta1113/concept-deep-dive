@@ -1,5 +1,6 @@
-[README.md]
-(https://github.com/user-attachments/files/36503433/README.md)
+[README.md](https://github.com/user-attachments/files/36503797/README.2.md)
+
+
 # Concept Deep-Dive: AI Learning Agent for Trees & Binary Search Trees
 
 ![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen)
@@ -27,7 +28,7 @@ Built as a Tinkering Lab project (brief: *AI-Agent for Education*) at Vignan's I
 - **Explainable and humane:** every suggestion has a "Why am I seeing this?" link. Students never see emotional labels.
 - **Journey page:** progress, confidence versus results, and a timeline of how the app adapted.
 - **Demo mode:** a clearly labelled simulation with eight sample learners.
-- **Accounts and cloud saving:** email login, per-user data, local-first saving with background sync.
+- **Demo login:** one demo user account has been created for testing. Multi-user support and cloud data storage are not ready yet.
 - **Learning content:** original theory with custom diagrams, three narrated animations, curated lectures, books and research papers.
 
 ## How It Works
@@ -38,7 +39,7 @@ Built as a Tinkering Lab project (brief: *AI-Agent for Education*) at Vignan's I
 4. Work through one step per page, with a one-tap reflection after each.
 5. Quizzes and assignments are graded against rubrics (Solid, Partial, Needs Review) and the path adapts.
 6. The Mindset Engine picks a support style and the tutor follows it.
-7. Progress is saved to the cloud and explained on the Journey page.
+7. The Journey page explains the learner’s progress. Supabase database-backed cloud saving is planned for a future update.
 
 ## The Eight Learner States
 
@@ -56,7 +57,7 @@ Built as a Tinkering Lab project (brief: *AI-Agent for Education*) at Vignan's I
 ## Technology Stack
 
 - **Front end:** HTML5, CSS3, vanilla JavaScript with hash-based page routing
-- **Backend:** Supabase (email login, Postgres database, row-level security)
+- **Backend (planned):** Supabase database tables, per-user data storage and row-level security are not configured yet. The repository includes a schema file for future setup.
 - **AI:** Google Gemini (Flash-Lite), called through a Supabase Edge Function that keeps the API key on the server
 - **Rules:** path engine and Mindset Engine written in JavaScript
 - **Animations:** Manim with narration
@@ -110,21 +111,30 @@ cd concept-deep-dive
 node server.js
 ```
 
-Open `http://localhost:3000` in your browser. `js/config.js` contains only public Supabase values, so the app works straight away and uses the project's hosted backend.
+Open `http://localhost:3000` in your browser. The project currently has one demo user account. The Supabase database and cloud data storage are not configured yet, so database-backed multi-user functionality is not available.
 
-### Use your own backend (optional)
+#### Demo account
 
-1. Create a project at [supabase.com](https://supabase.com).
-2. Run `supabase/schema.sql` in the SQL Editor.
-3. Deploy `supabase/functions/gemini-proxy/index.ts` as an Edge Function named `gemini-proxy`.
-4. Add a secret named `GEMINI_API_KEY` with your own Gemini key.
-5. Put your Supabase URL and publishable key in `js/config.js`.
+A single demo account is available for testing.
+
+- **Email:** `k94811132@gmail.com`
+- **Password:** Shared separately for security. Do not publish passwords or other login secrets in this repository.
+
+## Supabase database (planned setup)
+
+The Supabase database has not been created/configured for this project yet. Database integration is planned for a future update. When setting it up:
+
+1. Create or select a project at [supabase.com](https://supabase.com).
+2. Run `supabase/schema.sql` in the SQL Editor to create the required tables and security rules.
+3. Configure the Supabase URL and publishable key in `js/config.js`.
+4. Deploy `supabase/functions/gemini-proxy/index.ts` as an Edge Function named `gemini-proxy` if you are enabling the Gemini server-side integration.
+5. Add a secret named `GEMINI_API_KEY` if that Edge Function is used.
 
 Never put a Gemini key in `js/config.js` or in any file in the repo.
 
 ## Deployment
 
-The site is deployed on Vercel from this repository. Every push to `main` redeploys it in about a minute. For email links to work, add the live address under **Authentication, URL Configuration** in Supabase.
+The site is deployed on Vercel from this repository. Every push to `main` triggers a deployment. Supabase database-backed features and cloud saving will require the database setup described above.
 
 ## Testing
 
@@ -138,11 +148,11 @@ node test_ai_refactor.js
 
 ## Privacy and Ethics
 
-- Consent checkbox at sign-up and a privacy page.
-- Only learning signals and optional check-ins are stored. No free-text mood journal.
-- Each learner can read and change only their own rows (row-level security).
-- A **Delete my learning data** button removes signals, check-ins and chat messages.
-- The Gemini key stays on the server. Students are never shown emotional or diagnostic labels.
+- A privacy page is included in the project.
+- One demo user account has been created for testing.
+- The Supabase database and row-level security policies are not configured yet, so do not treat cloud storage or per-user database isolation as available.
+- Database-backed privacy controls and multi-user data management are planned for a future update.
+- Students are never shown emotional or diagnostic labels.
 
 ## Screenshots
 
@@ -177,6 +187,8 @@ The path engine, Mindset Engine, tutor, cloud saving and Journey page are shared
 
 ## Limitations and Future Improvements
 
+- [ ] Create/configure the Supabase database and run `supabase/schema.sql`
+- [ ] Implement and test database-backed cloud saving and multi-user support
 - [ ] Add more topics (see the list above)
 - [ ] Teacher dashboard
 - [ ] Tune the Mindset Engine thresholds with real learner data and run a pilot study
@@ -193,4 +205,3 @@ Built by [team names] for the Tinkering Lab. Lead and integration: Karthik Gupta
 ## License
 
 MIT License. See the `LICENSE` file.
-
