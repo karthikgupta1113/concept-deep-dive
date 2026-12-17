@@ -11,10 +11,9 @@
 
 **Live website:** [concept-deep-dive.vercel.app](https://concept-deep-dive.vercel.app)
 
-Currently, only one demo user account has been created for testing purposes. The Supabase database and user-specific data storage are not yet configured. Database integration and support for multiple users are planned for future updates.
-to sign-in use
-GMAIL    : k94811132@gmail.com
-PASSWORD : karthik123
+
+
+
 
 Concept Deep-Dive is an AI tutor for Trees and Binary Search Trees (BSTs). It shows **one step at a time**, builds a personal learning path from the student's level, and adapts **what** it teaches (from quiz results) and **how** it teaches (from the student's behaviour and quick check-ins). Rules make the decisions, so they can be explained. Google Gemini only writes the words. The app never labels or diagnoses students.
 
@@ -123,7 +122,9 @@ Open `http://localhost:3000` in your browser. The project currently has one demo
 A single demo account is available for testing.
 
 - **Email:** `k94811132@gmail.com`
-- **Password:** Shared separately for security. Do not publish passwords or other login secrets in this repository.
+- **Password:** 'karthik123'
+
+Currently, only one demo user account has been created for testing purposes. The Supabase database and user-specific data storage are not yet configured. Database integration and support for multiple users are planned for future updates.
 
 ## Supabase database (planned setup)
 
@@ -202,6 +203,7 @@ Built by team of 5 members:
 - [ ] Karthik Gupta
 - [ ] N.Hemanth
 - [ ] K.Sireesha Reddy
+      
 for the Tinkering Lab.
 
 Lead and integration: Karthik Gupta.
