@@ -121,8 +121,6 @@ Open `http://localhost:3000` in your browser. The project currently has one demo
 
 A single demo account is available for testing.
 
-- **Email:** `k94811132@gmail.com`
-- **Password:** 'karthik123'
 
 Currently, only one demo user account has been created for testing purposes. The Supabase database and user-specific data storage are not yet configured. Database integration and support for multiple users are planned for future updates.
 
